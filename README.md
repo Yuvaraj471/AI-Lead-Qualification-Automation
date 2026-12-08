@@ -52,12 +52,15 @@ Google Sheets CRM
 ## Project Screenshots
 
 ### Complete Workflow
+
 ![Workflow Overview](screenshots/workflow_overview.png)
 
 ### AI Lead Qualification
+
 ![AI Qualification](screenshots/ai_qualification.png)
 
 ### Google Sheets CRM
+
 ![CRM Dashboard](screenshots/google_sheets_crm.png)
 
 ## Example AI Output
@@ -94,12 +97,4 @@ Google Sheets CRM
 
 ## About Me
 
-I'm **Yuvaraj D**, a third-year B.Tech student specializing in Artificial Intelligence and Data Science, passionate about building practical AI solutions and intelligent automation systems.
-
-I built this project to explore how AI agents can move beyond simple conversations and become part of real-world business operations.
-
-**GitHub:** [Yuvaraj471](https://github.com/Yuvaraj471)
-
----
-
-*Built with curiosity and a passion for AI & Automation.*
+I'm **Yuvaraj D**, a third-year B.Tech student specializing in Artificial Intelligence and Data Science
