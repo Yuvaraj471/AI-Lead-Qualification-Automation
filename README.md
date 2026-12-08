@@ -92,4 +92,19 @@ Google Sheets CRM
 - Telegram notifications for high-priority leads.
 - Google Calendar meeting scheduling.
 - AI-powered proposal generation.
-- Automated follow-up system
+- Automated follow-up system.
+- Lead analytics dashboard.
+
+## About Me
+
+I'm **Yuvaraj D**, a third-year B.Tech student specializing in Artificial Intelligence and Data Science.
+
+I'm passionate about building practical AI solutions, intelligent automation systems and AI-powered business workflows.
+
+I built this project to explore how AI agents can move beyond simple conversations and become part of real-world business operations.
+
+**GitHub:** [Yuvaraj471](https://github.com/Yuvaraj471)
+
+---
+
+*Built with curiosity and a passion for AI & Automation.*
