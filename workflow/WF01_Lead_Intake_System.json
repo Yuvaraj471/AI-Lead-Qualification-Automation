@@ -1,0 +1,424 @@
+{
+  "name": "WF01 - Lead Intake System",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "14ece2b0-c213-4408-8711-a1b72393ad90",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9f419aaf-9ab3-4166-8b21-0a8e9046986b",
+      "name": "Webhook",
+      "webhookId": "14ece2b0-c213-4408-8711-a1b72393ad90"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c6da933c-af01-41be-9da2-f46d00342e38",
+              "name": "Name",
+              "value": "={{ $json.body.name }}",
+              "type": "string"
+            },
+            {
+              "id": "020eb5c9-0e5b-4374-9f43-15191728f12c",
+              "name": "email",
+              "value": "={{ $json.body.email }}",
+              "type": "string"
+            },
+            {
+              "id": "3e01b617-1eb9-47eb-b66a-f353341790bc",
+              "name": "phone",
+              "value": "={{ $json.body.phone }}",
+              "type": "string"
+            },
+            {
+              "id": "760fb3c9-26d8-4d8c-8a77-04c62c5fc6c9",
+              "name": "company",
+              "value": "=\t{{ $json.body.company }}",
+              "type": "string"
+            },
+            {
+              "id": "bd69e4c1-3fa4-4df3-a781-be76dec5828c",
+              "name": "service",
+              "value": "={{ $json.body.service }}",
+              "type": "string"
+            },
+            {
+              "id": "3bc31e32-6800-4511-83dc-057b2a14a425",
+              "name": "budget",
+              "value": "=\t{{ $json.body.budget }}",
+              "type": "string"
+            },
+            {
+              "id": "ab7ff478-629d-4c5f-8219-cfb0eafbffff",
+              "name": "requirements",
+              "value": "={{ $json.body.requirements }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "9fbeddc4-090f-4204-8411-0e8e0795435a",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c3b63c16-1968-48a8-ab7a-8b294b3b773b",
+              "leftValue": "=\t{{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "207dbcac-f083-47b8-8974-df40022c28ae",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ \n\"Analyze this business lead:\\n\" +\n\"Name: \" + $json.Name + \"\\n\" +\n\"Email: \" + $json.email + \"\\n\" +\n\"Company: \" + $json.company + \"\\n\" +\n\"Service: \" + $json.service + \"\\n\" +\n\"Budget: \" + $json.budget + \"\\n\" +\n\"Requirements: \" + $json.requirements\n}}",
+        "options": {
+          "systemMessage": "You are an expert business lead qualification assistant.\n\nAnalyze the customer's business requirements, budget,\nrequested service and business potential.\n\nAssign a lead score between 0 and 100.\n\nClassify the lead into:\nHot, Warm, or Cold.\n\nAssign priority:\nHigh, Medium, or Low.\n\nExplain why you assigned this classification.\n\nReturn a clear JSON response containing:\n\nlead_score\nlead_category\npriority\nreason\n\nDo not invent information that is not present in the lead data."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        896,
+        -96
+      ],
+      "id": "310d4906-1422-4f69-a810-6d3fb874ddcc",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        768,
+        112
+      ],
+      "id": "2ea70db0-cf76-4da5-8779-115d1fa8b813",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "6IaFXi4kINx27p9C",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $json.output;\n\nconst match = raw.match(/\\{[\\s\\S]*\\}/);\n\nif (!match) {\n  throw new Error(\"AI response does not contain valid JSON\");\n}\n\nconst ai = JSON.parse(match[0]);\n\nconst lead = $('Edit Fields').item.json;\n\nreturn [{\n  json: {\n    ...lead,\n    ...ai\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1264,
+        -96
+      ],
+      "id": "bcb32fb4-5b5c-47a8-96ed-b1f1b34eac5b",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1-gQh8WHb5c7El5Vjnoc8rj_Zim5NJZTR6GLuhZjEyOA",
+          "mode": "list",
+          "cachedResultName": "Agency_CRM",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-gQh8WHb5c7El5Vjnoc8rj_Zim5NJZTR6GLuhZjEyOA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-gQh8WHb5c7El5Vjnoc8rj_Zim5NJZTR6GLuhZjEyOA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "=\t{{ $json.email }}",
+            "name": "=\t{{ $json.Name }}",
+            "company": "=\t{{ $json.company }}",
+            "phone": "=\t{{ $json.phone }}",
+            "service": "=\t{{ $json.service }}",
+            "requirements": "=\t{{ $json.requirements }}",
+            "budget": "=\t{{ $json.budget }}",
+            "lead_score": "=\t{{ $json.lead_score }}",
+            "priority": "=\t{{ $json.priority }}",
+            "lead_category": "=\t{{ $json.lead_category }}",
+            "reason": "=\t{{ $json.reason }}",
+            "lead_id": "={{ $execution.id }}"
+          },
+          "matchingColumns": [
+            "email"
+          ],
+          "schema": [
+            {
+              "id": "lead_id",
+              "displayName": "lead_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company",
+              "displayName": "company",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "service",
+              "displayName": "service",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "budget",
+              "displayName": "budget",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "requirements",
+              "displayName": "requirements",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_score",
+              "displayName": "lead_score",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "lead_category",
+              "displayName": "lead_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1488,
+        -96
+      ],
+      "id": "06256537-8ac7-4689-8482-930de4125fbf",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "D6WIfOqzQXH2lCxB",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "4c5e27b0-5768-4249-8748-cde1db31c4dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "78f0d730b857ab372257215ad65f7bce75c613e5ce62a9349b64e857e0b064f8"
+  },
+  "nodeGroups": [],
+  "id": "tJciFJQeoTsMvUvk",
+  "tags": []
+}
